@@ -13,30 +13,30 @@ jobs:
       - name: Baixar arquivos
         uses: actions/checkout@v4
 
-      - name: Extrair projeto
-        run: unzip GiroMania3D-pronto-para-compilar.zip
-
       - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle
+      - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Configurar Android
-        uses: android-actions/setup-android@v3
+      - name: Extrair projeto
+        run: unzip -o GiroMania3D-pronto-para-compilar.zip -d .
 
-      - name: Instalar SDK
-        run: sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Aceitar licenças Android
+        run: yes | sdkmanager --licenses || true
 
-      - name: Compilar APK
+      - name: Instalar Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Compilar jogo
         run: gradle --no-daemon -p GiroMania3D assembleDebug
 
-      - name: Disponibilizar APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: GiroMania3D-APK
